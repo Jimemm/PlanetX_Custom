@@ -178,6 +178,9 @@ namespace PlanetX_Basic {
     const APDS9960_AICLEAR = 0xE7
     let color_first_init = false
     let color_new_init = false
+    let color_last_r = 0
+    let color_last_g = 0
+    let color_last_b = 0
 
     let __dht11_last_read_time = 0;
     let __temperature: number = 0
@@ -2169,6 +2172,10 @@ namespace PlanetX_Basic {
         r = r * 255 / avg;
         g = g * 255 / avg;
         b = b * 255 / avg;
+        // remember the normalized channels so readColorRGB() can expose them
+        color_last_r = Math.clamp(0, 255, Math.round(r))
+        color_last_g = Math.clamp(0, 255, Math.round(g))
+        color_last_b = Math.clamp(0, 255, Math.round(b))
         //let hue = rgb2hue(r, g, b);
         let hue = rgb2hsl(r, g, b)
         if (color_new_init == true && hue >= 180 && hue <= 201 && temp_c >= 6000 && (temp_b - temp_g) < 1000 || (temp_r > 4096 && temp_g > 4096 && temp_b > 4096)) {
@@ -2176,6 +2183,12 @@ namespace PlanetX_Basic {
             hue = 180 + (13000 - temp_c) / 1000.0;
         }
         return hue
+    }
+    //% blockId=apds9960_readcolorrgb block="Color sensor IIC port RGB color"
+    //% subcategory=Sensor group="IIC Port"
+    export function readColorRGB(): number {
+        readColor()
+        return (color_last_r << 16) | (color_last_g << 8) | color_last_b
     }
     //% block="Color sensor IIC port detects %color"
     //% subcategory=Sensor group="IIC Port"
